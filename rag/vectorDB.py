@@ -1,14 +1,26 @@
+from pathlib import Path
+
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
+
 
 class VectorDatabase:
 
     def __init__(self, persist_directory="storage/chroma_DB", embedding_model="BAAI/bge-m3"):
 
-        self.persist_directory = persist_directory
+        self.persist_directory = self._resolve_persist_directory(persist_directory)
         self.embedding = HuggingFaceEmbeddings(model_name=embedding_model)
-        
-        self.db=None
+
+        self.db = None
+
+    def _resolve_persist_directory(self, persist_directory):
+        path = Path(persist_directory)
+        if path.is_absolute():
+            return path.resolve()
+
+        project_root = Path(__file__).resolve().parents[1]
+        candidate = project_root / path
+        return candidate.resolve()
 
     def create_vector_db(self, chunks):
 
